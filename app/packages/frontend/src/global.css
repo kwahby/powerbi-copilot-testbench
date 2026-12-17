@@ -1,0 +1,321 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Bridged tokens — kept in `@theme static` so the CSS vars are always
+   emitted, not tree-shaken when no Tailwind utility consumes them.
+   Required because <VegaVisual> and <DataGrid> read these at runtime via
+   `useCssTheme()` and project them into a JS theme object (Vega's SVG output
+   cannot resolve `var()` references). */
+@theme static {
+  --color-brand: #5b3df5;
+  --color-brand-foreground: #5b3df5;
+  --color-hover: #f0eefc;
+}
+
+/* "Live studio" theme: a deep indigo control room, electric violet for the
+   comparison model, cool slate for the main model, and signal-light greens and reds. */
+@theme {
+  --color-background: #f4f3f9;
+  --color-foreground: #16142e;
+
+  --color-card: #ffffff;
+  --color-card-foreground: #16142e;
+
+  --color-popover: #ffffff;
+  --color-popover-foreground: #16142e;
+
+  --color-primary: #5b3df5;
+  --color-primary-foreground: #ffffff;
+
+  --color-secondary: #ece9fd;
+  --color-secondary-foreground: #2a1f86;
+
+  --color-muted: #eeedf5;
+  --color-muted-foreground: #5d5a7a;
+
+  --color-accent: #efedfb;
+  --color-accent-foreground: #16142e;
+
+  --color-destructive: #d0213f;
+  --color-destructive-foreground: #ffffff;
+
+  --color-success: #0b8a57; /* passed answers */
+  --color-success-foreground: #ffffff;
+  --color-danger: #d0213f; /* failed answers */
+  --color-danger-foreground: #ffffff;
+  --color-warning: #b35c00; /* test bench errors and mixed results */
+  --color-warning-foreground: #ffffff;
+
+  --color-baseline: #6b7393; /* main (baseline) model series */
+  --color-candidate: #5b3df5; /* comparison (candidate) model series */
+
+  --color-hero: #110d2e; /* control-room surfaces (rail, scoreboard) */
+  --color-hero-foreground: #f3f1ff;
+  --color-hero-muted: #aaa4d4;
+  --color-hero-accent: #b9adff;
+  --color-hero-line: #2b2560;
+  --color-live: #ff4d6d; /* on-air light */
+
+  --color-border: #dfdcee;
+  --color-input: #cdc8e4;
+  --color-ring: #6d55ff;
+
+  --shadow-2: 0 1px 2px rgba(22, 20, 46, 0.06);
+  --shadow-4: 0 1px 2px rgba(22, 20, 46, 0.05), 0 3px 8px rgba(22, 20, 46, 0.06);
+  --shadow-8: 0 2px 4px rgba(22, 20, 46, 0.04), 0 10px 24px rgba(22, 20, 46, 0.08);
+  --shadow-16: 0 4px 10px rgba(22, 20, 46, 0.06), 0 22px 50px rgba(22, 20, 46, 0.16);
+  --shadow-led-success: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 0 14px -3px var(--color-success);
+  --shadow-led-danger: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 0 14px -2px var(--color-danger);
+  --shadow-led-warning: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 0 14px -3px var(--color-warning);
+  --shadow-glow: 0 0 0 1px rgba(185, 173, 255, 0.25), 0 10px 40px -10px rgba(109, 85, 255, 0.65);
+
+  --animate-rise: rise 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-blink: blink 1.6s ease-in-out infinite;
+  --animate-sweep: sweep 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes sweep {
+    from {
+      stroke-dashoffset: var(--ring-length);
+    }
+  }
+
+  --radius-none: 0;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 28px;
+  --radius-5xl: 36px;
+  --radius-6xl: 44px;
+  --radius-full: 9999px;
+  --radius: 10px;
+
+  /* Spacing — 4px grid. *-nudge = base − 2px. Usage: p-*, m-*, gap-* */
+  --spacing-none: 0;
+  --spacing-100-nudge: 2px;
+  --spacing-100: 4px;
+  --spacing-200-nudge: 6px;
+  --spacing-200: 8px;
+  --spacing-300-nudge: 10px;
+  --spacing-300: 12px;
+  --spacing-400: 16px;
+  --spacing-500: 20px;
+  --spacing-600: 24px;
+  --spacing-700: 28px;
+  --spacing-800: 32px;
+  --spacing-1000: 40px;
+  --spacing-1200: 48px;
+
+  /* Component sizes. Usage: size-ring-lg, w-rail, size-led */
+  --spacing-led: 14px;
+  --spacing-led-lg: 22px;
+  --spacing-ring-sm: 56px;
+  --spacing-ring-md: 92px;
+  --spacing-ring-lg: 148px;
+  --spacing-rail: 256px;
+
+  /* Font sizes. Usage: text-* (e.g. text-300, text-hero-900) */
+  --text-100: 10px;
+  --text-200: 12px;
+  --text-300: 14px;
+  --text-400: 16px;
+  --text-500: 20px;
+  --text-600: 24px;
+  --text-hero-700: 28px;
+  --text-hero-800: 34px;
+  --text-hero-900: 44px;
+  --text-hero-1000: 68px;
+
+  --leading-100: 14px;
+  --leading-200: 16px;
+  --leading-300: 20px;
+  --leading-400: 22px;
+  --leading-500: 28px;
+  --leading-600: 32px;
+  --leading-hero-700: 34px;
+  --leading-hero-800: 40px;
+  --leading-hero-900: 50px;
+  --leading-hero-1000: 72px;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --font-heading: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --font-base: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  --font-monospace: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+  --font-mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+  --font-numeric: 'Space Grotesk', 'Segoe UI', sans-serif;
+
+  --icon-size-100: 12px;
+  --icon-size-200: 16px;
+  --icon-size-300: 20px;
+  --icon-size-400: 24px;
+  --icon-size-500: 28px;
+  --icon-size-600: 32px;
+  --icon-size-700: 48px;
+}
+
+@utility icon-size-* {
+  width: --value(--icon-size-*);
+  height: --value(--icon-size-*);
+}
+
+/* Dot grid in the current text color, for control-room surfaces. */
+@utility bg-dot-grid {
+  background-image: radial-gradient(
+    color-mix(in oklab, currentColor 16%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+}
+
+/* Studio lighting behind the scoreboard and the rail. */
+@utility bg-hero-glow {
+  background-image:
+    radial-gradient(circle at 85% -15%, rgba(109, 85, 255, 0.55), transparent 50%),
+    radial-gradient(circle at 10% 115%, rgba(255, 77, 109, 0.22), transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(62, 232, 170, 0.06), transparent 70%);
+}
+
+/* Faint horizontal scanlines, like a broadcast monitor. */
+@utility bg-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    color-mix(in oklab, currentColor 5%, transparent) 0 1px,
+    transparent 1px 4px
+  );
+}
+
+/* Gradient text for big scoreboard numbers. */
+@utility text-gradient-candidate {
+  background-image: linear-gradient(120deg, #ffffff 0%, #c9bfff 45%, #8f7bff 100%);
+  background-clip: text;
+  color: transparent;
+}
+
+@layer base {
+  .dark {
+    color-scheme: dark;
+
+    --color-background: #0d0b1f;
+    --color-foreground: #eceaff;
+
+    --color-card: #17142f;
+    --color-card-foreground: #eceaff;
+
+    --color-popover: #1c1838;
+    --color-popover-foreground: #eceaff;
+
+    --color-primary: #a594ff;
+    --color-primary-foreground: #120e30;
+
+    --color-secondary: #231e4a;
+    --color-secondary-foreground: #ddd7ff;
+
+    --color-muted: #1d1a39;
+    --color-muted-foreground: #aca7cf;
+
+    --color-accent: #262150;
+    --color-accent-foreground: #eceaff;
+
+    --color-destructive: #e23a58;
+    --color-destructive-foreground: #ffffff;
+
+    --color-success: #3fdc9c;
+    --color-success-foreground: #04170f;
+    --color-danger: #ff6b86;
+    --color-danger-foreground: #2a0710;
+    --color-warning: #f7ad4a;
+    --color-warning-foreground: #2a1700;
+
+    --color-baseline: #9ba2c4;
+    --color-candidate: #a594ff;
+
+    --color-hero: #08061a;
+    --color-hero-foreground: #f3f1ff;
+    --color-hero-muted: #a49ecb;
+    --color-hero-accent: #b9adff;
+    --color-hero-line: #262056;
+
+    --color-border: #2c2853;
+    --color-input: #3a3566;
+    --color-ring: #a594ff;
+
+    --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-4: 0 2px 8px rgba(0, 0, 0, 0.35);
+    --shadow-8: 0 10px 24px rgba(0, 0, 0, 0.4);
+    --shadow-16: 0 22px 50px rgba(0, 0, 0, 0.5);
+
+    --color-brand: #a594ff;
+    --color-brand-foreground: #c4b9ff;
+    --color-hover: #262150;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading;
+  }
+
+  body {
+    @apply bg-background text-foreground font-base antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-primary) 30%, transparent);
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}

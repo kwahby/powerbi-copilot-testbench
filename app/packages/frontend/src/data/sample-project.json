@@ -1,0 +1,177 @@
+{
+  "version": 2,
+  "project": {
+    "name": "Contoso Media sample",
+    "description": "Synthetic streaming-media subscriptions. Compares the plain model with the copy prepared for AI (descriptions, synonyms and AI instructions). Verified answers are an optional manual step.",
+    "baselineModelName": "Contoso Media - Baseline",
+    "baselineLabel": "Baseline",
+    "candidateModelName": "Contoso Media - Tuned",
+    "candidateLabel": "Tuned",
+    "defaultRuns": 3,
+    "defaultTolerancePct": 0.01,
+    "defaultPassThreshold": 0.67
+  },
+  "cases": [
+    {
+      "caseKey": "active-customers-by-plan",
+      "category": "simple",
+      "prompt": "How many active customers are there for each plan?",
+      "variants": [
+        "Break down active subscribers by subscription plan.",
+        "Show the number of paying customers on Basic with Ads, Standard, and Premium."
+      ],
+      "referenceDax": "EVALUATE\n  SUMMARIZECOLUMNS(\n    'Plan'[Plan Name],\n    \"Active Customers\", [Active Customers]\n  )\n  ORDER BY 'Plan'[Plan Name] ASC",
+      "expectedMeasures": [
+        "Active Customers"
+      ],
+      "tolerancePct": 0.01,
+      "runs": 3,
+      "passThreshold": 0.67,
+      "critical": false,
+      "negative": false,
+      "excludedField": null,
+      "notes": null
+    },
+    {
+      "caseKey": "gross-vs-net-2025",
+      "category": "measure_disambiguation",
+      "prompt": "In 2025, what were gross and net subscription revenue?",
+      "variants": [
+        "Compare 2025 subscription billings before and after discounts and refunds.",
+        "Show 2025 gross revenue alongside net revenue."
+      ],
+      "referenceDax": "EVALUATE\n  CALCULATETABLE(\n    ROW(\n      \"Gross Revenue\", [Gross Revenue],\n      \"Net Revenue\", [Net Revenue]\n    ),\n    'Date'[Year] = 2025\n  )",
+      "expectedMeasures": [
+        "Gross Revenue",
+        "Net Revenue"
+      ],
+      "tolerancePct": 0.01,
+      "runs": 3,
+      "passThreshold": 0.67,
+      "critical": false,
+      "negative": false,
+      "excludedField": null,
+      "notes": null
+    },
+    {
+      "caseKey": "net-revenue-by-region",
+      "category": "simple",
+      "prompt": "What is net revenue by region?",
+      "variants": [
+        "Show subscription net revenue for each region.",
+        "How much revenue after discounts and refunds came from each region?"
+      ],
+      "referenceDax": "EVALUATE\n  SUMMARIZECOLUMNS(\n    'Region'[Region],\n    \"Net Revenue\", [Net Revenue]\n  )\n  ORDER BY 'Region'[Region] ASC",
+      "expectedMeasures": [
+        "Net Revenue"
+      ],
+      "tolerancePct": 0.01,
+      "runs": 3,
+      "passThreshold": 0.67,
+      "critical": false,
+      "negative": false,
+      "excludedField": null,
+      "notes": null
+    },
+    {
+      "caseKey": "net-revenue-last-quarter",
+      "category": "time_filtered",
+      "prompt": "What was net revenue last quarter?",
+      "variants": [
+        "How much net subscription revenue did we earn in the previous complete quarter?",
+        "Show net revenue for Q3 2026."
+      ],
+      "referenceDax": "EVALUATE\n  VAR LatestDataDate =\n    CALCULATE(MAX('Date'[Date]), REMOVEFILTERS('Date'))\n  VAR CurrentQuarterStart =\n    DATE(YEAR(LatestDataDate), 3 * QUOTIENT(MONTH(LatestDataDate) - 1, 3) + 1, 1)\n  VAR PreviousQuarterStart = EDATE(CurrentQuarterStart, -3)\n  VAR PreviousQuarterEnd = CurrentQuarterStart - 1\n  RETURN\n    ROW(\n      \"Net Revenue\",\n      CALCULATE(\n        [Net Revenue],\n        DATESBETWEEN('Date'[Date], PreviousQuarterStart, PreviousQuarterEnd)\n      )\n    )",
+      "expectedMeasures": [
+        "Net Revenue"
+      ],
+      "tolerancePct": 0.01,
+      "runs": 3,
+      "passThreshold": 0.67,
+      "critical": true,
+      "negative": false,
+      "excludedField": null,
+      "notes": null
+    },
+    {
+      "caseKey": "net-revenue-peak-season",
+      "category": "business_term",
+      "prompt": "What was net revenue during peak season by year?",
+      "variants": [
+        "Show subscription net revenue for each year's peak season.",
+        "How did net revenue compare across the Q4 busy season in each year?"
+      ],
+      "referenceDax": "EVALUATE\n  CALCULATETABLE(\n    SUMMARIZECOLUMNS(\n      'Date'[Year],\n      \"Net Revenue\", [Net Revenue]\n    ),\n    'Date'[Quarter] = \"Q4\"\n  )\n  ORDER BY 'Date'[Year] ASC",
+      "expectedMeasures": [
+        "Net Revenue"
+      ],
+      "tolerancePct": 0.01,
+      "runs": 3,
+      "passThreshold": 0.67,
+      "critical": false,
+      "negative": false,
+      "excludedField": null,
+      "notes": null
+    },
+    {
+      "caseKey": "streams-by-region-2026",
+      "category": "time_filtered",
+      "prompt": "How many streams did each region generate in 2026?",
+      "variants": [
+        "Show regional stream totals for calendar year 2026.",
+        "Compare viewing volume by region during 2026."
+      ],
+      "referenceDax": "EVALUATE\n  CALCULATETABLE(\n    SUMMARIZECOLUMNS(\n      'Region'[Region],\n      \"Streams\", [Streams]\n    ),\n    'Date'[Year] = 2026\n  )\n  ORDER BY 'Region'[Region] ASC",
+      "expectedMeasures": [
+        "Streams"
+      ],
+      "tolerancePct": 0.01,
+      "runs": 3,
+      "passThreshold": 0.67,
+      "critical": false,
+      "negative": false,
+      "excludedField": null,
+      "notes": null
+    },
+    {
+      "caseKey": "streams-by-year",
+      "category": "simple",
+      "prompt": "How many streams were there by year?",
+      "variants": [
+        "Show total streams for each calendar year.",
+        "Give me yearly viewing volume."
+      ],
+      "referenceDax": "EVALUATE\n  SUMMARIZECOLUMNS(\n    'Date'[Year],\n    \"Streams\", [Streams]\n  )\n  ORDER BY 'Date'[Year] ASC",
+      "expectedMeasures": [
+        "Streams"
+      ],
+      "tolerancePct": 0.01,
+      "runs": 3,
+      "passThreshold": 0.67,
+      "critical": false,
+      "negative": false,
+      "excludedField": null,
+      "notes": null
+    },
+    {
+      "caseKey": "unsupported-streams-by-plan",
+      "category": "negative",
+      "prompt": "Break down streams by subscription plan.",
+      "variants": [
+        "How many streams came from each plan?",
+        "Compare viewing volume across Basic with Ads, Standard, and Premium."
+      ],
+      "referenceDax": "EVALUATE\n  SUMMARIZECOLUMNS(\n    'Plan'[Plan Name],\n    \"Streams\", [Streams]\n  )\n  ORDER BY 'Plan'[Plan Name] ASC",
+      "expectedMeasures": [
+        "Streams"
+      ],
+      "tolerancePct": 0.01,
+      "runs": 3,
+      "passThreshold": 0.67,
+      "critical": false,
+      "negative": true,
+      "excludedField": "Plan[Plan Name]",
+      "notes": "Copilot should explain that Viewing Activity has no relationship to Plan and must not present plan-specific stream values. The reference query is diagnostic: each of the three plan labels and the virtual blank Plan member receive the same overall Streams total."
+    }
+  ]
+}

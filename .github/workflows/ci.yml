@@ -1,0 +1,56 @@
+name: Repository checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: deploy/requirements.txt
+      - name: Install Python dependencies
+        run: python -m pip install -r deploy/requirements.txt
+      - name: Check deployment helpers
+        run: python tests/test_deploy.py
+      - name: Check deployment error handling
+        run: python tests/test_deploy_runtime.py
+      - name: Check runner and scorer
+        run: python tests/test_runner.py
+      - name: Generate and check the sample
+        run: python tests/test_sample.py
+      - name: Install app dependencies
+        working-directory: app
+        run: npm ci --no-audit --no-fund
+      - name: Type check
+        working-directory: app
+        run: npm run typecheck
+      - name: Lint
+        working-directory: app
+        run: npm run lint
+      - name: Test
+        working-directory: app
+        run: npm test
+      - name: Build without Fabric credentials
+        working-directory: app
+        run: npm run build
+      - name: Check tracked deployment data and documentation links
+        run: python tests/check_repository.py
