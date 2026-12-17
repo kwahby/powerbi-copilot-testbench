@@ -14,6 +14,21 @@ and why.
 > workspace before you rely on it. Offline checks run automatically; see
 > [Verification](docs/verification.md) for what has been tested live.
 
+## See it in action
+
+The overview shows how many answers Copilot got right on each model, so you can see
+the effect of Prep data for AI at a glance. These screenshots use the Contoso Media sample.
+
+![Overview: Baseline model compared with the Tuned model](docs/images/app-overview.png)
+
+Test cases hold each business question and the DAX query that returns the right answer.
+
+![Test cases: business questions with expected DAX answers](docs/images/app-test-cases.png)
+
+Every run is kept, so you can compare runs over time and open the individual answers.
+
+![Runs: requests and results for each full or focused run](docs/images/app-runs.png)
+
 ## What you get
 
 - A web app in your Fabric workspace where you create test projects and test cases.
